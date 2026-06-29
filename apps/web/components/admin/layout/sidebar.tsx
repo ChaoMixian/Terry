@@ -8,18 +8,18 @@ const nav = [
   { id: 'library', label: '资料库', icon: Database },
   { id: 'notebook', label: 'Notebook', icon: BookOpen },
   { id: 'wechat', label: '微信连接', icon: MessageSquare },
-  { id: 'provider', label: 'LLM Provider', icon: Bot },
-  { id: 'audits', label: '审计日志', icon: History },
-  { id: 'settings', label: '系统设置', icon: Settings }
+  { id: 'provider', label: '模型', icon: Bot },
+  { id: 'audits', label: '审计', icon: History },
+  { id: 'settings', label: '任务/记忆', icon: Settings }
 ]
 
 export function AdminSidebar({ section, onSectionChange }: { section: string; onSectionChange: (id: string) => void }) {
   return (
     <aside className="admin-sidebar">
       <div>
-        <div className="badge">Terry Admin</div>
-        <h2 style={{ marginBottom: 4 }}>控制台</h2>
-        <div className="muted">真正用于运营与管理的后台</div>
+        <div className="badge">Terry</div>
+        <h2 style={{ marginBottom: 4 }}>后台</h2>
+        <div className="muted">个人资料库</div>
       </div>
       <nav className="sidebar-nav">
         {nav.map((item) => {

@@ -39,6 +39,52 @@ async function ensureLibraryRoots() {
   await mkdir(getLibraryIndexRoot(), { recursive: true })
 }
 
+
+function safeLibraryPath(relativePath?: string) {
+  const root = path.resolve(getLibraryRoot())
+  const target = path.resolve(root, relativePath || '.')
+  if (target !== root && !target.startsWith(`${root}${path.sep}`)) throw new Error('Path outside library')
+  return { root, target }
+}
+
+export async function listLibraryTree(relativePath = '') {
+  await ensureLibraryRoots()
+  const { root, target } = safeLibraryPath(relativePath)
+  const entries = await readdir(target, { withFileTypes: true })
+  const rows = await Promise.all(entries
+    .filter((entry) => entry.name !== '.gitkeep')
+    .sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name))
+    .slice(0, 500)
+    .map(async (entry) => {
+      const full = path.join(target, entry.name)
+      const info = await stat(full).catch(() => null)
+      return {
+        name: entry.name,
+        path: path.relative(root, full),
+        type: entry.isDirectory() ? 'directory' : entry.isFile() ? 'file' : 'other',
+        size: info?.size || 0,
+        mtime: info?.mtime?.toISOString?.() || null
+      }
+    }))
+  return { root: getLibraryRoot(), path: path.relative(root, target), entries: rows }
+}
+
+export async function readLibraryTextFile(relativePath: string) {
+  await ensureLibraryRoots()
+  const { root, target } = safeLibraryPath(relativePath)
+  const info = await stat(target)
+  if (!info.isFile()) throw new Error('Not a file')
+  if (info.size > 2 * 1024 * 1024) throw new Error('File too large to preview')
+  const content = await readFile(target, 'utf8')
+  return {
+    path: path.relative(root, target),
+    name: path.basename(target),
+    size: info.size,
+    mtime: info.mtime.toISOString(),
+    content
+  }
+}
+
 export async function archiveKnowledgeItem(input: {
   sourceItem: any
   note: any

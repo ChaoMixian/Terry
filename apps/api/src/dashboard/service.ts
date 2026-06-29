@@ -1,6 +1,7 @@
 import { prisma } from '../shared/prisma.js'
 import { getProviderSettingsFromScopedKeys } from '../settings/service.js'
 import { wechatService } from '../wechat/service.js'
+import { listMemory } from '../memory/service.js'
 
 export async function getAdminDashboard() {
   const [itemsTotal, todayItems, failedJobs, recentItems, categories, provider, memories, jobs, audits] = await Promise.all([
@@ -10,7 +11,7 @@ export async function getAdminDashboard() {
     prisma.sourceItem.findMany({ orderBy: { receivedAt: 'desc' }, take: 12, include: { note: true, assets: true } }),
     prisma.knowledgeNote.groupBy({ by: ['category'], _count: { category: true } }),
     getProviderSettingsFromScopedKeys(),
-    prisma.userProfile.findMany({ orderBy: { updatedAt: 'desc' }, take: 10 }),
+    listMemory(),
     prisma.job.findMany({ orderBy: { updatedAt: 'desc' }, take: 20 }),
     prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 20 })
   ])

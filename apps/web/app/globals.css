@@ -53,3 +53,12 @@ img { max-width: 100%; height: auto; }
   .admin-sidebar { position: relative; height: auto; }
   .grid.cols-4, .grid.cols-3, .grid.cols-2, .split { grid-template-columns: 1fr; }
 }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+.tabs button { padding: 8px 12px; }
+.tabs button.active { background: var(--accent); }
+.code-block { max-height: 520px; overflow: auto; background: #0a1020; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.55; }
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: 13px; color: #d7dfed; font-weight: 600; }
+.field small { color: var(--muted); }
+button:disabled { opacity: .55; cursor: not-allowed; }

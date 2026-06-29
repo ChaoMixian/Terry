@@ -45,12 +45,12 @@ export function DashboardClient({ initialDashboard, initialItems }: { initialDas
       <main className="admin-main">
         <div className="topbar">
           <div>
-            <div className="badge">Terry Console</div>
-            <h1 style={{ margin: '8px 0 4px 0' }}>产品级后台</h1>
-            <div className="muted">管理微信连接、资料、Provider、Agent 检索、审计与系统状态</div>
+            <div className="badge">Terry</div>
+            <h1 style={{ margin: '8px 0 4px 0' }}>后台</h1>
+            <div className="muted">查看资料、微信状态和处理任务。</div>
           </div>
           <div className="toolbar">
-            <input placeholder="搜索资料" value={filters.q} onChange={(e) => setFilters((s) => ({ ...s, q: e.target.value }))} style={{ width: 220 }} />
+            <input placeholder="搜索标题、正文、标签" value={filters.q} onChange={(e) => setFilters((s) => ({ ...s, q: e.target.value }))} style={{ width: 220 }} />
             <select value={filters.type} onChange={(e) => setFilters((s) => ({ ...s, type: e.target.value }))} style={{ width: 140 }}>
               <option value="">全部类型</option>
               <option value="text">text</option>

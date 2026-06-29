@@ -17,7 +17,7 @@ import { getAdminDashboard } from './dashboard/service.js'
 import { getProviderSettingsFromScopedKeys, upsertProviderSettings } from './settings/service.js'
 import { testProviderConnection } from './shared/llm.js'
 import { listNotebookCollections, listNotebookQueries, listNotebookSources, runNotebookQuery, saveNotebookCollection } from './notebook/service.js'
-import { rebuildLibraryIndex, searchLibraryFilesystem } from './library/service.js'
+import { listLibraryTree, readLibraryTextFile, rebuildLibraryIndex, searchLibraryFilesystem } from './library/service.js'
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } })
 export const router = express.Router()
@@ -153,6 +153,19 @@ router.post('/api/notebook/collections', asyncHandler(async (req, res) => {
   const schema = z.object({ name: z.string().min(1), sourceIds: z.array(z.string()).min(1), summary: z.string().optional() })
   const payload = schema.parse(req.body)
   res.json(await saveNotebookCollection(payload.name, payload.sourceIds, payload.summary))
+}))
+
+
+router.get('/api/library/tree', asyncHandler(async (req, res) => {
+  const schema = z.object({ path: z.string().optional() })
+  const query = schema.parse(req.query)
+  res.json(await listLibraryTree(query.path || ''))
+}))
+
+router.get('/api/library/file', asyncHandler(async (req, res) => {
+  const schema = z.object({ path: z.string().min(1) })
+  const query = schema.parse(req.query)
+  res.json(await readLibraryTextFile(query.path))
 }))
 
 router.get('/api/library/search', asyncHandler(async (req, res) => {
