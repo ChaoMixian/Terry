@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SourceItemType {
+  text
+  link
+  image
+  file
+  mixed
+}
+
+enum ProcessingStatus {
+  pending
+  processing
+  completed
+  failed
+}
+
+enum JobType {
+  ingest
+  summarize
+  embed
+  fetch
+}
+
+enum JobStatus {
+  pending
+  running
+  completed
+  failed
+}
+
+model SourceItem {
+  id              String            @id @default(cuid())
+  sourceMessageId String?           @unique
+  sourceChatId    String?
+  type            SourceItemType
+  rawText         String?
+  normalizedText  String?
+  contentHash     String?
+  url             String?
+  processingStatus ProcessingStatus @default(pending)
+  errorMessage    String?
+  receivedAt      DateTime          @default(now())
+  processedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  metadata        Json?
+  assets          Asset[]
+  note            KnowledgeNote?
+
+  @@index([receivedAt])
+  @@index([processingStatus])
+  @@index([type])
+}
+
+model Asset {
+  id           String     @id @default(cuid())
+  sourceItemId String
+  sourceItem   SourceItem @relation(fields: [sourceItemId], references: [id], onDelete: Cascade)
+  fileName     String
+  storagePath  String
+  publicUrl    String?
+  mimeType     String?
+  sizeBytes    Int?
+  sha256       String?
+  previewText  String?
+  createdAt    DateTime   @default(now())
+
+  @@index([sourceItemId])
+  @@index([sha256])
+}
+
+model KnowledgeNote {
+  id              String              @id @default(cuid())
+  sourceItemId     String              @unique
+  sourceItem       SourceItem          @relation(fields: [sourceItemId], references: [id], onDelete: Cascade)
+  title            String
+  tldr             String
+  summary          String
+  category         String
+  tags             String[]
+  entities         Json?
+  actionItems      Json?
+  confidence       Float?
+  dedupeHint       String?
+  pinned           Boolean             @default(false)
+  archived         Boolean             @default(false)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  embeddingDocs    EmbeddingDocument[]
+
+  @@index([category])
+  @@index([createdAt])
+}
+
+model EmbeddingDocument {
+  id          String        @id @default(cuid())
+  noteId      String
+  note        KnowledgeNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  chunkOrder  Int
+  chunkText   String
+  createdAt   DateTime      @default(now())
+
+  @@index([noteId])
+}
+
+model UserProfile {
+  id                String   @id @default(cuid())
+  key               String   @unique
+  value             String
+  scope             String   @default("user")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model SavedQuery {
+  id          String   @id @default(cuid())
+  query       String
+  answer      String
+  filters     Json?
+  createdAt   DateTime @default(now())
+}
+
+model SessionMemory {
+  id          String   @id @default(cuid())
+  chatId      String
+  summary     String
+  lastQuery   String?
+  lastResultIds String[]
+  updatedAt   DateTime @updatedAt
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  targetType  String
+  targetId    String?
+  detail      Json?
+  createdAt   DateTime @default(now())
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  type        JobType
+  status      JobStatus @default(pending)
+  sourceItemId String?
+  payload     Json?
+  errorMessage String?
+  attempts    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([type])
+}

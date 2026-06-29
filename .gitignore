@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# build outputs
+.next/
+dist/
+coverage/
+apps/*/dist/
+packages/*/dist/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# local database
+apps/api/prisma/dev.db
+
+# runtime data / user data
+storage/uploads/*
+storage/wechat/*
+storage/library/*
+!storage/uploads/.gitkeep
+!storage/wechat/.gitkeep
+!storage/library/.gitkeep
+
+# OCR model cache accidentally downloaded by tesseract.js
+*.traineddata
+*.traineddata.gz
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

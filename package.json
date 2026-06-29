@@ -1,0 +1,16 @@
+{
+  "name": "terry",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "npm run dev --workspace @terry/api",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "prisma:generate": "npm run prisma:generate --workspace @terry/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace @terry/api"
+  }
+}
